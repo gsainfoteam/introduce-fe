@@ -51,11 +51,18 @@ const projectsRoute = createRoute({
   component: lazyRouteComponent(() => import("./pages/projects")),
 });
 
+const bylawsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/bylaws",
+  component: lazyRouteComponent(() => import("./pages/bylaws")),
+});
+
 const routeTree = rootRoute.addChildren([
   indexRoute,
   faqLayoutRoute.addChildren([faqRoute, faqDetailRoute]),
   membersRoute,
   projectsRoute,
+  bylawsRoute,
 ]);
 
 export const router = createRouter({ routeTree });
