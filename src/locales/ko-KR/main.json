@@ -152,11 +152,16 @@
     "chatbot": "GIST 챗봇",
     "blog": "블로그"
   },
+  "bylaws": {
+    "title": "인포팀 세칙",
+    "contents": "목차",
+    "adopted": "제정",
+    "amended": "개정",
+    "source": "개정 원문 및 신구문대조표",
+    "print": "인쇄"
+  },
   "footer": {
-    "services": "서비스 바로가기",
-    "ziggle": "지글",
-    "bbun": "뻔라인스케이팅",
-    "account": "인포팀 계정",
-    "potg": "팟쥐"
+    "terms": "서비스 약관 및 개인정보처리방침",
+    "services": "서비스 바로가기"
   }
 }

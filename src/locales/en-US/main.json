@@ -152,11 +152,16 @@
     "chatbot": "GIST Chatbot",
     "blog": "Blog"
   },
+  "bylaws": {
+    "title": "Infoteam Bylaws",
+    "contents": "Contents",
+    "adopted": "Adopted",
+    "amended": "Amended",
+    "source": "Original text and amendments",
+    "print": "Print"
+  },
   "footer": {
-    "services": "Services",
-    "ziggle": "Ziggle",
-    "bbun": "Bun Line Skating",
-    "account": "Infoteam Account",
-    "potg": "Pot-G"
+    "terms": "Terms & Privacy Policies",
+    "services": "Services"
   }
 }

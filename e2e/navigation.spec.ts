@@ -173,3 +173,21 @@ test.describe("mobile", () => {
     await expect(bug).toHaveAttribute("href", "https://cs.gistory.me/");
   });
 });
+
+test("푸터에서 세칙을 열고 목차로 이동한다", async ({ page }) => {
+  await page.goto("/projects");
+  const footer = page.getByRole("contentinfo");
+  const terms = footer.getByRole("link", { name: /서비스 약관/ });
+  await expect(terms).toHaveAttribute("href", "https://terms.gistory.me/");
+  await expect(terms).toHaveAttribute("target", "_blank");
+  await footer.getByRole("link", { name: "인포팀 세칙" }).click();
+  await expect(page).toHaveURL(/\/bylaws$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "인포팀 세칙",
+  );
+  await page.getByRole("link", { name: "제4장 선거" }).click();
+  await expect(page).toHaveURL(/\/bylaws#chapter-4$/);
+  await expect(
+    page.getByRole("heading", { name: "제4장 선거" }),
+  ).toBeInViewport();
+});

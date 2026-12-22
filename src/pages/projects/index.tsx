@@ -9,6 +9,7 @@ import PotGIcon from "src/assets/logos/projects/pot-g.svg?react";
 import ZiggleIcon from "src/assets/logos/projects/ziggle.svg?react";
 import Footer from "src/components/common/footer";
 import Navbar from "src/components/common/navbar";
+import { projects } from "src/store/projects";
 
 interface ProjectCardProps {
   href: string;
@@ -33,58 +34,28 @@ const ProjectCard = ({ href, label, children }: ProjectCardProps) => {
   );
 };
 
+const projectIcons = {
+  account: <AccountIcon className="size-20 md:size-28" aria-hidden />,
+  ziggle: <ZiggleIcon className="size-20 md:size-28" aria-hidden />,
+  bbun: <BbunIcon className="size-20 md:size-28" aria-hidden />,
+  bbosong: (
+    <img
+      src={bbosongIcon}
+      alt=""
+      className="size-20 rounded-[22%] md:size-28"
+      aria-hidden
+    />
+  ),
+  potg: <PotGIcon className="size-20 md:size-28" aria-hidden />,
+  houseMovingOut: (
+    <HouseMovingOutIcon className="size-20 md:size-28" aria-hidden />
+  ),
+  chatbot: <ChatbotIcon className="size-20 md:size-28" aria-hidden />,
+  blog: <BlogIcon className="size-20 md:size-28" aria-hidden />,
+};
+
 const Projects = () => {
   const { t } = useTranslation();
-
-  const projects = [
-    {
-      href: "https://account.gistory.me",
-      label: t("projectsPage.account"),
-      icon: <AccountIcon className="size-20 md:size-28" aria-hidden />,
-    },
-    {
-      href: "https://ziggle.gistory.me",
-      label: t("projectsPage.ziggle"),
-      icon: <ZiggleIcon className="size-20 md:size-28" aria-hidden />,
-    },
-    {
-      href: "https://bbun.gistory.me",
-      label: t("projectsPage.bbun"),
-      icon: <BbunIcon className="size-20 md:size-28" aria-hidden />,
-    },
-    {
-      href: "https://bbosong.gistory.me",
-      label: t("projectsPage.bbosong"),
-      icon: (
-        <img
-          src={bbosongIcon}
-          alt=""
-          className="size-20 rounded-[22%] md:size-28"
-          aria-hidden
-        />
-      ),
-    },
-    {
-      href: "https://pot-g.gistory.me",
-      label: t("projectsPage.potg"),
-      icon: <PotGIcon className="size-20 md:size-28" aria-hidden />,
-    },
-    {
-      href: "https://moving-out.gistory.me",
-      label: t("projectsPage.houseMovingOut"),
-      icon: <HouseMovingOutIcon className="size-20 md:size-28" aria-hidden />,
-    },
-    {
-      href: "https://chatbot.gistory.me",
-      label: t("projectsPage.chatbot"),
-      icon: <ChatbotIcon className="size-20 md:size-28" aria-hidden />,
-    },
-    {
-      href: "https://blog.gistory.me",
-      label: t("projectsPage.blog"),
-      icon: <BlogIcon className="size-20 md:size-28" aria-hidden />,
-    },
-  ];
 
   return (
     <div className="min-h-screen w-full bg-dark">
@@ -98,9 +69,13 @@ const Projects = () => {
         </h1>
 
         <div className="grid w-full max-w-4xl grid-cols-2 gap-12 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
-          {projects.map((item) => (
-            <ProjectCard key={item.href} href={item.href} label={item.label}>
-              {item.icon}
+          {projects.map(({ id, href }) => (
+            <ProjectCard
+              key={id}
+              href={href}
+              label={t(`projectsPage.${id}` as const)}
+            >
+              {projectIcons[id]}
             </ProjectCard>
           ))}
         </div>
