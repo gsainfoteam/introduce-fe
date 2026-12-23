@@ -4,7 +4,9 @@ import { useTranslation } from "react-i18next";
 import Footer from "src/components/common/footer";
 import Navbar from "src/components/common/navbar";
 
-import chapters from "./chapters.json";
+import bylaws from "./document.json";
+
+const { adopted, amended, chapters, source } = bylaws;
 
 const BylawsPage = () => {
   const { t } = useTranslation();
@@ -23,11 +25,11 @@ const BylawsPage = () => {
             <p className="mt-4 flex flex-wrap gap-x-5 text-sm text-neutral-600">
               <span>
                 {t("bylaws.adopted")}{" "}
-                <time dateTime="2025-09-24">2025.09.24</time>
+                <time dateTime={adopted}>{adopted.replaceAll("-", ".")}</time>
               </span>
               <span>
                 {t("bylaws.amended")}{" "}
-                <time dateTime="2026-11-25">2026.11.25</time>
+                <time dateTime={amended}>{amended.replaceAll("-", ".")}</time>
               </span>
             </p>
           </div>
@@ -61,7 +63,7 @@ const BylawsPage = () => {
               ))}
             </ul>
             <a
-              href="https://infoteam-rulrudino.notion.site/2026-11-25-421365ea27df802bb01ec49efc292065"
+              href={source}
               target="_blank"
               rel="noopener noreferrer"
               className="mt-4 inline-flex items-center gap-1 text-sm text-neutral-600 hover:underline underline-offset-4"
@@ -81,9 +83,9 @@ const BylawsPage = () => {
                     <h3 className="text-lg font-semibold break-after-avoid">
                       {article.title}
                     </h3>
-                    {article.paragraphs.map((paragraph) => (
+                    {article.paragraphs.map((paragraph, index) => (
                       <p
-                        key={paragraph}
+                        key={index}
                         className="mt-2 leading-7 text-neutral-700"
                       >
                         {paragraph}
