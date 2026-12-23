@@ -1,21 +1,21 @@
+import { dispatchBylaws } from "../../server/bylaws-github.ts";
+
 type Context = {
   request: Request;
   env: {
     BYLAWS_WEBHOOK_SECRET?: string;
-    BYLAWS_DISPATCH_TOKEN?: string;
+    BYLAWS_APP_PRIVATE_KEY?: string;
   };
 };
-
-const workflow =
-  "https://api.github.com/repos/gsainfoteam/introduce-fe/actions/workflows/sync-bylaws.yml/dispatches";
 
 export async function onRequest({ request, env }: Context) {
   if (request.method !== "POST") {
     return new Response(null, { status: 405, headers: { Allow: "POST" } });
   }
 
-  const { BYLAWS_WEBHOOK_SECRET: secret, BYLAWS_DISPATCH_TOKEN: token } = env;
-  if (!secret || secret.length < 32 || !token) {
+  const { BYLAWS_WEBHOOK_SECRET: secret, BYLAWS_APP_PRIVATE_KEY: privateKey } =
+    env;
+  if (!secret || secret.length < 32 || !privateKey) {
     return new Response(null, { status: 503 });
   }
   const encoder = new TextEncoder();
@@ -34,26 +34,10 @@ export async function onRequest({ request, env }: Context) {
 
   // Never forward the webhook payload or let it choose the branch or workflow.
   try {
-    const response = await fetch(workflow, {
-      method: "POST",
-      headers: {
-        Accept: "application/vnd.github+json",
-        Authorization: "Bearer " + token,
-        "Content-Type": "application/json",
-        "User-Agent": "infoteam-bylaws",
-        "X-GitHub-Api-Version": "2026-03-10",
-      },
-      body: JSON.stringify({
-        ref: "master",
-        inputs: { requested_at: new Date().toISOString() },
-      }),
-      redirect: "error",
-      signal: AbortSignal.timeout(8000),
-    });
-    if (response.ok) return new Response(null, { status: 202 });
-    console.error("Bylaws dispatch failed", response.status);
+    await dispatchBylaws(privateKey);
+    return new Response(null, { status: 202 });
   } catch {
     console.error("Bylaws dispatch unavailable");
+    return new Response(null, { status: 502 });
   }
-  return new Response(null, { status: 502 });
 }

@@ -79,7 +79,7 @@ bun run visual:test                # 현재 작업 트리를 빌드해 기준과
 
 ## 세칙 관리
 
-[세칙 관리 페이지](https://app.notion.com/p/27c365ea27df8016a882dbcb341911d1)에서 **홈페이지에 반영하기**를 누르면 Cloudflare Pages Function이 GitHub Actions에 동기화를 요청합니다. 예약 실행은 없습니다. 일반 사이트 빌드와 방문자의 브라우저는 `src/pages/bylaws/document.json`에 저장된 마지막 게시본만 사용합니다.
+[세칙 관리 페이지](https://app.notion.com/p/27c365ea27df8016a882dbcb341911d1)에서 게시 담당자 전용 페이지로 이동해 **홈페이지에 반영하기**를 누르면 Cloudflare Pages Function이 GitHub Actions에 동기화를 요청합니다. 예약 실행은 없습니다. 일반 사이트 빌드와 방문자의 브라우저는 `src/pages/bylaws/document.json`에 저장된 마지막 게시본만 사용합니다.
 
 ### 개정 절차
 
@@ -92,17 +92,23 @@ bun run visual:test                # 현재 작업 트리를 빌드해 기준과
 ### 최초 연결
 
 1. [Notion 개발자 설정](https://app.notion.com/developers/connections)에서 INFOTEAM 워크스페이스에 API 토큰 방식의 내부 연결을 만듭니다. 읽기 권한(Read content)만 활성화하고 Content access에서 **인포팀 세칙 · 현행본**만 선택합니다. 토큰은 [GitHub Actions 저장소 Secret](https://github.com/gsainfoteam/introduce-fe/settings/secrets/actions/new) `NOTION_BYLAWS_TOKEN`에 저장합니다.
-2. [GitHub fine-grained 토큰](https://github.com/settings/personal-access-tokens/new)에서 소유자 `gsainfoteam`, 저장소 `introduce-fe`만 선택하고 Actions에 Read and write를 부여합니다. 조직 승인과 만료일을 확인합니다. 별도로 `openssl rand -hex 32`로 웹훅 전용 키를 만듭니다.
-3. [Cloudflare Pages](https://dash.cloudflare.com/) → `introduce-2025` → Settings → Variables and Secrets의 **Production**에 두 값을 암호화된 Secret으로 등록합니다. `BYLAWS_DISPATCH_TOKEN`에는 GitHub 토큰을, `BYLAWS_WEBHOOK_SECRET`에는 웹훅 전용 키를 넣습니다. 로컬 파일이나 `VITE_` 변수에 키를 커밋하지 않습니다.
+2. [조직 소유 GitHub App](https://github.com/organizations/gsainfoteam/settings/apps/gsa-infoteam-bylaws-sync)을 `introduce-fe`에만 설치하고 저장소의 Actions에 Read and write, Metadata에 Read-only만 부여합니다. 수신 웹훅과 사용자 인증은 필요하지 않습니다. 앱을 다시 만들거나 재설치하면 `server/bylaws-github.ts`의 공개 식별자 `clientId`, `installationId`를 확인합니다.
+3. [Cloudflare Pages](https://dash.cloudflare.com/) → `introduce-2025` → Settings → Variables and Secrets의 **Production**에 다음 두 값을 암호화된 Secret으로 등록합니다. 키는 저장소, 로그, `VITE_` 변수에 넣지 않습니다.
+   - `BYLAWS_APP_PRIVATE_KEY`에는 앱의 Credentials → Key pairs에서 발급한 PEM을 PKCS#8 DER로 변환한 뒤 Base64 한 줄로 인코딩해 넣습니다. macOS에서는 `openssl pkcs8 -topk8 -nocrypt -in "$PEM_FILE" -outform DER | openssl base64 -A | pbcopy`로 복사할 수 있습니다. PEM 원본은 접근이 제한된 비밀 저장소에 보관합니다.
+   - `BYLAWS_WEBHOOK_SECRET`에는 `openssl rand -hex 32`로 생성한 버튼 전용 키를 넣습니다.
 4. 워크플로가 `master`에 병합되고 Secret이 적용된 프로덕션 배포가 완료되어야 합니다. 이미 배포한 뒤 설정했다면 재배포합니다.
-5. 게시 담당자만 편집할 수 있는 세칙 관리 페이지의 **홈페이지 반영** 아래에서 준비 중 문구를 지우고 `/button`으로 **홈페이지에 반영하기**를 만듭니다. 현행본 본문에는 버튼을 넣지 않습니다.
+5. 게시 담당자만 편집할 수 있는 별도 페이지에 `/button`으로 **홈페이지에 반영하기**를 만듭니다. 현행본 본문에는 버튼을 넣지 않습니다.
    - **Show confirmation** → “공포된 세칙을 홈페이지에 반영할까요?”
    - **Send webhook** → `https://gistory.me/api/publish-bylaws`
    - **Add custom header** → `X-Bylaws-Secret`에 웹훅 전용 키만 입력합니다. GitHub와 Notion 토큰은 입력하지 않습니다.
 6. 현행본과 게시본이 일치할 때 버튼을 한 번 눌러 Actions에서 “게시본과 일치합니다.”가 뜨는지 확인합니다. 이 경우 새 커밋과 배포는 생기지 않습니다.
 
+### 앱 인증과 키 교체
+
+버튼 요청을 인증한 뒤에만 GitHub App으로 단기 설치 토큰을 발급합니다. 토큰은 해당 요청에서만 사용하며 개인 액세스 토큰에 의존하지 않습니다. 앱 키를 교체할 때는 기존 키를 유지한 채 새 키를 등록하고 Production을 재배포합니다. 정상 실행을 확인한 다음 기존 키를 폐기합니다.
+
 ### 오류 대응
 
-- HTTP 202는 요청 접수를 뜻합니다. 403은 웹훅 키 불일치, 503은 서버 설정 누락, 502는 GitHub 요청 실패입니다. 토큰 만료, 조직 승인, 워크플로 병합 여부를 확인하고 필요하면 Notion 웹훅을 다시 활성화합니다.
+- HTTP 202는 요청 접수를 뜻합니다. 403은 웹훅 키 불일치, 503은 서버 설정 누락, 502는 GitHub 요청 실패입니다. 앱 설치 상태, Actions 권한, 개인 키 형식, 워크플로 병합 여부를 확인하고 필요하면 Notion 웹훅을 다시 활성화합니다.
 - 요청 후 수정이 감지되거나 읽기 실패, 조 번호 오류, 부칙 누락, 개정일 역행이 발생하면 커밋하지 않습니다. 원인을 고친 뒤 다시 요청합니다. 수동 복구는 Actions → Sync Infoteam bylaws → Run workflow에서 `master`를 선택하고 요청 시각을 비워 실행합니다. 커밋 이후 배포만 실패했다면 Cloudflare에서 해당 배포를 재시도합니다.
 - 로컬 테스트는 `node --experimental-strip-types --test scripts/*.test.ts`로 실행합니다.
