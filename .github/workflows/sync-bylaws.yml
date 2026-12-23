@@ -1,9 +1,12 @@
 name: Sync Infoteam bylaws
 
 on:
-  schedule:
-    - cron: "17,47 * * * *"
   workflow_dispatch:
+    inputs:
+      requested_at:
+        description: "Notion 요청 시각 (수동 실행 시 비워 두세요)"
+        type: string
+        required: false
 
 permissions:
   contents: write
@@ -20,9 +23,10 @@ jobs:
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
       - name: Test Notion parser
-        run: node --experimental-strip-types --test scripts/bylaws.test.ts
+        run: node --experimental-strip-types --test scripts/*.test.ts
       - name: Read the approved version
         env:
+          BYLAWS_REQUESTED_AT: ${{ inputs.requested_at }}
           NOTION_BYLAWS_TOKEN: ${{ secrets.NOTION_BYLAWS_TOKEN }}
         run: node --experimental-strip-types scripts/sync-bylaws.ts
       - name: Publish changes to the static site

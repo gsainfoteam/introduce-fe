@@ -38,3 +38,7 @@ vite.config.d.ts
 test-results
 playwright-report
 e2e/__snapshots__
+
+# Cloudflare Pages local secrets
+.dev.vars*
+.wrangler/

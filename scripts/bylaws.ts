@@ -13,7 +13,6 @@ type RichText = {
 export type Block = {
   type: string;
   has_children?: boolean;
-  to_do?: { checked: boolean; rich_text: RichText[] };
   paragraph?: { rich_text: RichText[] };
   heading_2?: { rich_text: RichText[] };
   heading_3?: { rich_text: RichText[] };
@@ -48,14 +47,7 @@ function date(block: Block, label: string) {
 }
 
 export function parseBylaws(blocks: Block[]) {
-  const [status, first, latest, link, ...body] = blocks;
-  assert(
-    status?.type === "to_do" &&
-      text(status.to_do?.rich_text) === "홈페이지 반영",
-    "발행 체크박스가 없습니다.",
-  );
-  if (status.to_do?.checked === false) return null;
-  assert(status.to_do?.checked === true);
+  const [first, latest, link, ...body] = blocks;
   assert(
     !blocks.some((block) => block.has_children),
     "중첩 블록은 지원하지 않습니다.",
@@ -136,7 +128,11 @@ export function parseBylaws(blocks: Block[]) {
   return { adopted, amended, source: archive + id, chapters };
 }
 
-export async function readBylaws(token: string, request = fetch) {
+export async function readBylaws(
+  token: string,
+  request = fetch,
+  requestedAt?: string,
+) {
   assert(token, "NOTION_BYLAWS_TOKEN이 설정되지 않았습니다.");
   async function get(path: string) {
     const response = await request(notion + path, {
@@ -162,6 +158,12 @@ export async function readBylaws(token: string, request = fetch) {
     return page.last_edited_time;
   }
   const start = await revision();
+  if (requestedAt) {
+    assert(
+      Date.parse(start) <= Date.parse(requestedAt),
+      "버튼을 누른 뒤 현행본이 수정되었습니다. 내용을 확인하고 다시 요청하세요.",
+    );
+  }
   const blocks: Block[] = [];
   const params = new URLSearchParams({ page_size: "100" });
   while (true) {
@@ -177,7 +179,7 @@ export async function readBylaws(token: string, request = fetch) {
   }
   assert(
     start === (await revision()),
-    "동기화 중 현행본이 수정됐습니다. 다음 실행에서 다시 시도합니다.",
+    "동기화 중 현행본이 수정됐습니다. 내용을 확인하고 다시 요청하세요.",
   );
   return parseBylaws(blocks);
 }
