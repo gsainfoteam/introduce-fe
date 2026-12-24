@@ -54,7 +54,7 @@ test("인증된 요청은 고정된 세칙 워크플로만 실행하며 외부 �
     "https://api.github.com/app/installations/196455924/access_tokens",
   );
   assert(auth && typeof auth.body === "string");
-  assert.equal(auth.redirect, "error");
+  assert.equal(auth.redirect, "manual");
   assert.deepEqual(JSON.parse(auth.body), {
     repositories: ["introduce-fe"],
     permissions: { actions: "write" },
@@ -88,7 +88,7 @@ test("인증된 요청은 고정된 세칙 워크플로만 실행하며 외부 �
     new Headers(init.headers).get("Authorization"),
     "Bearer dispatch-test",
   );
-  assert.equal(init.redirect, "error");
+  assert.equal(init.redirect, "manual");
   const payload = JSON.parse(init.body);
   assert.equal(payload.ref, "master");
   assert.equal(
@@ -134,4 +134,17 @@ test("만료된 개인 토큰에 의존하지 않고 요청마다 새 설치 토
     );
   }
   assert.equal(count, 2);
+});
+
+test("GitHub 리디렉션에 인증 정보를 전달하지 않는다", async (t) => {
+  const calls = t.mock.method(globalThis, "fetch", async () =>
+    Response.redirect("https://example.org/redirect", 307),
+  );
+  const result = await onRequest({
+    request: request(env.BYLAWS_WEBHOOK_SECRET),
+    env,
+  });
+  assert.equal(result.status, 502);
+  assert.equal(calls.mock.callCount(), 1);
+  assert.equal(calls.mock.calls[0].arguments[1]?.redirect, "manual");
 });
