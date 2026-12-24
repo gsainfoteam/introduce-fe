@@ -43,7 +43,8 @@ async function post(path: string, token: string, body: object) {
       "X-GitHub-Api-Version": "2026-03-10",
     },
     body: JSON.stringify(body),
-    redirect: "error",
+    // Workers supports manual redirects. The response.ok check rejects 3xx.
+    redirect: "manual",
     signal: AbortSignal.timeout(8000),
   });
   if (!response.ok)
