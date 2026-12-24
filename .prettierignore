@@ -7,3 +7,4 @@ playwright-report
 src/store/data.json
 src/pages/onboarding/sections/**/ziggleTextAnimation.json
 src/pages/onboarding/sections/5_ZiggleIntroduction/assets/*.json
+src/pages/bylaws/document.json
