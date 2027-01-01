@@ -1,7 +1,7 @@
 import ToyProjectThumbnail0 from "./assets/examples/0.png";
 import ToyProjectThumbnail1 from "./assets/examples/1.png";
 import ToyProjectThumbnail2 from "./assets/examples/2.png";
-import ToyProjectThumbnail3 from "./assets/examples/3.png";
+import ToyProjectThumbnail3 from "./assets/examples/3.svg";
 import ToyProjectThumbnail4 from "./assets/examples/4.png";
 
 interface ToyProject {
